@@ -24,7 +24,7 @@ if "numpy._core" not in sys.modules:
 import string
 import random
 from time import perf_counter
-from typing import Union, Optional, Sequence, TYPE_CHECKING
+from typing import Any, Literal, Union, Optional, Sequence, TYPE_CHECKING, overload
 
 if TYPE_CHECKING:
     from lsdo_function_spaces.core.marker import Marker
@@ -53,7 +53,7 @@ class Function:
             If applicable, the name of the function.
         '''
         
-        self.space = space
+        self.space: Any = space         # a concrete space: its attributes depend on the type
         self.coefficients = coefficients
         self.is_constant = not isinstance(coefficients, csdl.Variable)
         self.name = name
@@ -176,7 +176,13 @@ class Function:
 
         return basis_matrix, coefficients
 
-    def evaluate(self, parametric_coordinates:npt.NDArray[np.float64], parametric_derivative_orders:Optional[Sequence[int]]=None, coefficients:Optional[csdl.Variable]=None,
+    @overload
+    def evaluate(self, parametric_coordinates:npt.NDArray[Any], parametric_derivative_orders:Union[int, Sequence[int], None]=..., coefficients:Optional[csdl.Variable]=...,
+                 plot:bool=..., *, non_csdl:Literal[True]) -> npt.NDArray[np.float64]: ...
+    @overload
+    def evaluate(self, parametric_coordinates:Union[npt.NDArray[Any], csdl.Variable], parametric_derivative_orders:Union[int, Sequence[int], None]=..., coefficients:Optional[csdl.Variable]=...,
+                 plot:bool=..., non_csdl:Literal[False]=...) -> csdl.Variable: ...
+    def evaluate(self, parametric_coordinates:Union[npt.NDArray[Any], csdl.Variable], parametric_derivative_orders:Union[int, Sequence[int], None]=None, coefficients:Optional[csdl.Variable]=None,
                  plot:bool=False, non_csdl:bool=False) -> Union[csdl.Variable, npt.NDArray[np.float64]]:
         '''
         Evaluates the function.

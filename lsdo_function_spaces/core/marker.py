@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union, Optional, Sequence, List, Tuple, Set
+from typing import Any, Union, Optional, Sequence, List, Tuple, Set
 import numpy as np
 import numpy.typing as npt
 import csdl_alpha as csdl
@@ -356,7 +356,7 @@ class Marker:
         plot: bool = False,
         non_csdl: bool = False,
         sample_parameters: Optional[npt.NDArray[np.float64]] = None,
-    ) -> Union[csdl.Variable, npt.NDArray[np.float64]]:
+    ) -> Any:
         """
         Evaluates the function value or parametric derivative at this marker's parametric coordinates.
         Accepts both NumPy arrays and CSDL Variables without destroying CSDL graphs.
@@ -417,7 +417,7 @@ class Marker:
         entity: Optional[Union[Function, FunctionSet]] = None,
         non_csdl: bool = False,
         sample_parameters: Optional[npt.NDArray[np.float64]] = None,
-    ) -> Union[csdl.Variable, npt.NDArray[np.float64]]:
+    ) -> Any:
         """
         Evaluates parametric derivatives at this marker's parametric coordinates.
         """

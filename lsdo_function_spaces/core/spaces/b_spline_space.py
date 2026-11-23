@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Optional, Sequence, Tuple, Union
+from typing import Any, Optional, Sequence, Tuple, Union, overload
 
 import csdl_alpha as csdl
 import jax
@@ -57,7 +57,7 @@ class BSplineSpace(LinearFunctionSpace):
         knot_indices: Optional[Sequence[np.ndarray]] = None,
     ):
         self.degree = degree
-        self.knots = knots
+        self.knots: Any = knots
         self.knot_indices = list(knot_indices) if knot_indices is not None else None
         super().__init__(num_parametric_dimensions, coefficients_shape)
 
@@ -117,7 +117,7 @@ class BSplineSpace(LinearFunctionSpace):
         self,
         coefficients: Union[np.ndarray, csdl.Variable],
         parametric_coordinates: Union[np.ndarray, csdl.Variable],
-        parametric_derivative_orders: Optional[Tuple[int, ...]] = None,
+        parametric_derivative_orders: Union[int, Tuple[int, ...], None] = None,
     ) -> Union[np.ndarray, csdl.Variable]:
         """Evaluate B-spline functions at the given parametric coordinates.
 
@@ -380,6 +380,14 @@ class BSplineSpace(LinearFunctionSpace):
 
         return para
 
+    @overload
+    def compute_basis_matrix(self, parametric_coordinates: np.ndarray,
+                             parametric_derivative_orders: Optional[Tuple[int, ...]] = ...,
+                             expansion_factor: Optional[int] = ...) -> sps.coo_matrix: ...
+    @overload
+    def compute_basis_matrix(self, parametric_coordinates: csdl.Variable,
+                             parametric_derivative_orders: Optional[Tuple[int, ...]] = ...,
+                             expansion_factor: Optional[int] = ...) -> csdl.Variable: ...
     def compute_basis_matrix(
         self,
         parametric_coordinates: Union[np.ndarray, csdl.Variable],
